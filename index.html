@@ -7,8 +7,15 @@
   <meta name="description" content="Тест 1 — проект для портфолио. Концепт витрины косметики с интерактивными 3D-моделями.">
   <title>Тест 1</title>
   <script>
+    const languageStorageKey = 'tayu-language';
     const browserLanguage = navigator.language || navigator.languages?.[0] || 'ru';
-    const pageLanguage = /^ru(?:-|$)/i.test(browserLanguage) ? 'ru' : 'en';
+    let pageLanguage = /^ru(?:-|$)/i.test(browserLanguage) ? 'ru' : 'en';
+    try {
+      const savedLanguage = localStorage.getItem(languageStorageKey);
+      if (savedLanguage === 'ru' || savedLanguage === 'en') pageLanguage = savedLanguage;
+    } catch {
+      // The visitor can still change languages in this tab.
+    }
     document.documentElement.lang = pageLanguage;
   </script>
 <style>
@@ -43,8 +50,17 @@ img, canvas { display: block; max-width: 100%; }
 .project-mark span { color: #a04b45; }
 .header-nav { display: flex; gap: clamp(18px, 4vw, 72px); font-size: 13px; font-weight: 600; }
 .header-nav a:hover, .footer a:hover { color: #9c4545; }
+.header-actions { justify-self: end; display: flex; align-items: center; gap: clamp(8px, 2vw, 24px); }
+.language-switch {
+  display: inline-flex; align-items: center; padding: 2px; border: 1px solid var(--line); border-radius: 100px;
+}
+.language-switch button {
+  min-width: 33px; min-height: 28px; padding: 0 6px; border: 0; border-radius: 100px;
+  background: transparent; color: var(--muted); font-size: 11px; font-weight: 700;
+}
+.language-switch button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 .basket-button {
-  justify-self: end; display: inline-flex; align-items: center; gap: 9px; background: transparent;
+  display: inline-flex; align-items: center; gap: 9px; background: transparent;
   padding: 5px 0 5px 7px; border: 0; font-size: 13px; font-weight: 600;
 }
 .basket-count { display: grid; place-items: center; min-width: 25px; height: 25px; border-radius: 50%; background: var(--ink); color: white; }
@@ -192,6 +208,11 @@ canvas.is-ready + .tube-fallback { display: none; }
   .trio-art { height: clamp(280px, 80vw, 460px); }
   .bag-wrap { width: min(48%, 270px); right: 2%; }
 }
+@media (max-width: 460px) {
+  :root { --header: 88px; }
+  .header { grid-template-columns: 1fr auto; grid-template-rows: 52px 1fr; gap: 0 12px; }
+  .header-nav { grid-row: 2; grid-column: 1 / -1; align-self: stretch; align-items: center; border-top: 1px solid var(--line); }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
@@ -204,9 +225,15 @@ canvas.is-ready + .tube-fallback { display: none; }
       <a href="#оттенки" data-en="Shades">Оттенки</a>
       <a href="#набор" data-en="Set">Набор</a>
     </nav>
-    <button class="basket-button" type="button" data-open-cart aria-haspopup="dialog">
-      <span data-en="Cart">Корзина</span><span class="basket-count" data-count>0</span>
-    </button>
+    <div class="header-actions">
+      <div class="language-switch" role="group" aria-label="Язык сайта" data-en-label="Site language" hidden>
+        <button type="button" data-language="ru" lang="ru" aria-label="Русский" aria-pressed="false">RU</button>
+        <button type="button" data-language="en" lang="en" aria-label="English" aria-pressed="false">EN</button>
+      </div>
+      <button class="basket-button" type="button" data-open-cart aria-haspopup="dialog">
+        <span data-en="Cart">Корзина</span><span class="basket-count" data-count>0</span>
+      </button>
+    </div>
   </header>
 
   <main id="начало">
@@ -248,7 +275,7 @@ canvas.is-ready + .tube-fallback { display: none; }
           <h2 id="cocoa-title" data-en="Cocoa">Какао</h2>
           <p data-en="A sheer chocolate shade with a soft, velvety finish.">Полупрозрачный шоколадный оттенок с мягким бархатистым финишем.</p>
           <ul class="product-notes"><li data-en="Warm brown">Тёплый коричневый</li><li data-en="10 mL">10 мл</li></ul>
-          <button type="button" class="button button-dark" data-add="cocoa"><span data-en="Add to cart">В корзину</span><span class="price" data-en="2,490 ₽">2&nbsp;490&nbsp;₽</span></button>
+          <button type="button" class="button button-dark" data-add="cocoa"><span data-en="Add to cart">В корзину</span><span class="price" data-price="cocoa">2&nbsp;490&nbsp;₽</span></button>
         </div>
         <div class="product-art" aria-hidden="true">
           <div class="product-ring"></div>
@@ -266,7 +293,7 @@ canvas.is-ready + .tube-fallback { display: none; }
           <h2 id="peach-title" data-en="Peach">Персик</h2>
           <p data-en="A delicate peach shade with a subtle, sun-kissed glow.">Нежный персиковый оттенок с лёгким сиянием, как у спелого плода на солнце.</p>
           <ul class="product-notes"><li data-en="Soft coral">Мягкий коралловый</li><li data-en="10 mL">10 мл</li></ul>
-          <button type="button" class="button button-dark" data-add="peach"><span data-en="Add to cart">В корзину</span><span class="price" data-en="2,490 ₽">2&nbsp;490&nbsp;₽</span></button>
+          <button type="button" class="button button-dark" data-add="peach"><span data-en="Add to cart">В корзину</span><span class="price" data-price="peach">2&nbsp;490&nbsp;₽</span></button>
         </div>
         <div class="product-art" aria-hidden="true">
           <div class="product-ring"></div>
@@ -283,7 +310,7 @@ canvas.is-ready + .tube-fallback { display: none; }
           <h2 id="raspberry-title" data-en="Raspberry">Малина</h2>
           <p data-en="A juicy berry-red shade with a sheer finish.">Сочный ягодно-красный оттенок с полупрозрачным финишем.</p>
           <ul class="product-notes"><li data-en="Berry red">Ягодно-красный</li><li data-en="10 mL">10 мл</li></ul>
-          <button type="button" class="button button-dark" data-add="raspberry"><span data-en="Add to cart">В корзину</span><span class="price" data-en="2,490 ₽">2&nbsp;490&nbsp;₽</span></button>
+          <button type="button" class="button button-dark" data-add="raspberry"><span data-en="Add to cart">В корзину</span><span class="price" data-price="raspberry">2&nbsp;490&nbsp;₽</span></button>
         </div>
         <div class="product-art" aria-hidden="true">
           <div class="product-ring"></div>
@@ -301,7 +328,7 @@ canvas.is-ready + .tube-fallback { display: none; }
         <p class="eyebrow" data-en="Set · 3 × 10 mL">Набор · 3 × 10 мл</p>
         <h2 id="trio-title" data-en="All three">Все три <em data-en="shades.">оттенка.</em></h2>
         <p data-en="Cocoa, Peach and Raspberry in a gift set.">Какао, персик и малина в подарочном наборе.</p>
-        <p class="trio-price"><s data-en="7,470 ₽">7&nbsp;470&nbsp;₽</s> <strong data-en="6,490 ₽">6&nbsp;490&nbsp;₽</strong></p>
+        <p class="trio-price"><s data-price="trio-original">7&nbsp;470&nbsp;₽</s> <strong data-price="trio">6&nbsp;490&nbsp;₽</strong></p>
         <button type="button" class="button button-dark" data-add="trio" data-en="Add to cart">В корзину <span aria-hidden="true">↗</span></button>
       </div>
       <div class="trio-art" aria-hidden="true">
@@ -336,23 +363,57 @@ canvas.is-ready + .tube-fallback { display: none; }
   </dialog>
   <div class="toast" role="status" aria-live="polite"></div>
 <script>
-if (pageLanguage === 'en') {
-  document.title = 'Test 1';
-  document.querySelector('meta[name="description"]').content =
-    'Test 1 is a portfolio project for a cosmetics storefront with interactive 3D models.';
+(() => {
+  const languageSwitch = document.querySelector('.language-switch');
+  const buttons = [...languageSwitch.querySelectorAll('[data-language]')];
+  const description = document.querySelector('meta[name="description"]');
+  const russianTitle = document.title;
+  const russianDescription = description.content;
+  const labels = [...document.querySelectorAll('[data-en]')].map(element => {
+    // Change the label while keeping its icons, counters and styled children.
+    const node = [...element.childNodes].find(child => child.nodeType === Node.TEXT_NODE && child.textContent.trim());
+    const ru = node.textContent;
+    return { node, ru, en: ru.replace(ru.trim(), element.dataset.en) };
+  });
+  const accessibleLabels = [...document.querySelectorAll('[data-en-label]')].map(element => ({
+    element, ru: element.getAttribute('aria-label'), en: element.dataset.enLabel
+  }));
+  const fallbackImages = [...document.querySelectorAll('canvas[data-scene]')].map(canvas => {
+    const element = canvas.nextElementSibling;
+    return { element, ru: element.getAttribute('src'), en: `assets/tint-${canvas.dataset.scene}-en.webp` };
+  });
 
-  for (const element of document.querySelectorAll('[data-en]')) {
-    // Replace the label while keeping its icons, counters and styled children.
-    const label = [...element.childNodes].find(node => node.nodeType === Node.TEXT_NODE && node.textContent.trim());
-    label.textContent = label.textContent.replace(label.textContent.trim(), element.dataset.en);
+  function applyLanguage(language) {
+    pageLanguage = language;
+    document.documentElement.lang = language;
+    document.title = language === 'en' ? 'Test 1' : russianTitle;
+    description.content = language === 'en'
+      ? 'Test 1 is a portfolio project for a cosmetics storefront with interactive 3D models.'
+      : russianDescription;
+    for (const label of labels) label.node.textContent = label[language];
+    for (const label of accessibleLabels) label.element.setAttribute('aria-label', label[language]);
+    for (const image of fallbackImages) {
+      if (image.element.getAttribute('src') !== image[language]) image.element.src = image[language];
+    }
+    for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.language === language));
   }
-  for (const element of document.querySelectorAll('[data-en-label]')) {
-    element.setAttribute('aria-label', element.dataset.enLabel);
+
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      const language = button.dataset.language;
+      try {
+        localStorage.setItem(languageStorageKey, language);
+      } catch {
+        // The choice applies immediately even if the browser blocks storage.
+      }
+      if (language === pageLanguage) return;
+      applyLanguage(language);
+      document.dispatchEvent(new Event('site-language-change'));
+    });
   }
-  for (const canvas of document.querySelectorAll('canvas[data-scene]')) {
-    canvas.nextElementSibling.src = `assets/tint-${canvas.dataset.scene}-en.webp`;
-  }
-}
+  applyLanguage(pageLanguage);
+  languageSwitch.hidden = false;
+})();
 </script>
 <script>
 (() => {
@@ -512,10 +573,18 @@ if (pageLanguage === 'en') {
   const bodyMesh = buildMesh(barrel);
   const lidMesh = buildMesh(lid);
   const swatches = {
-    cocoa: { color: [.29, .137, .102], cap: [.20, .09, .069], label: buildLabel(document.getElementById('cocoa-title').textContent, '#fce8d3') },
-    peach: { color: [.83, .453, .315], cap: [.73, .355, .25], label: buildLabel(document.getElementById('peach-title').textContent, '#50271e') },
-    raspberry: { color: [.57, .058, .177], cap: [.40, .045, .12], label: buildLabel(document.getElementById('raspberry-title').textContent, '#ffe6d9') }
+    cocoa: { color: [.29, .137, .102], cap: [.20, .09, .069], ink: '#fce8d3' },
+    peach: { color: [.83, .453, .315], cap: [.73, .355, .25], ink: '#50271e' },
+    raspberry: { color: [.57, .058, .177], cap: [.40, .045, .12], ink: '#ffe6d9' }
   };
+
+  function updateLabels() {
+    for (const [id, swatch] of Object.entries(swatches)) {
+      if (swatch.label) gl.deleteTexture(swatch.label);
+      swatch.label = buildLabel(document.getElementById(`${id}-title`).textContent, swatch.ink);
+    }
+  }
+  updateLabels();
 
   function drawMesh(mesh, color, part) {
     gl.uniform3fv(uniforms.pigment, color);
@@ -631,36 +700,45 @@ if (pageLanguage === 'en') {
     stage.addEventListener('pointerleave', () => { state.targetX = 0; state.targetY = 0; });
   }
   reduceMotion.addEventListener('change', schedule);
+  document.addEventListener('site-language-change', () => {
+    updateLabels();
+    schedule();
+  });
 })();
 </script>
 <script>
 (() => {
   const catalog = {
-    cocoa: { title: document.getElementById('cocoa-title').textContent, unit: 2490, swatch: 'cocoa' },
-    peach: { title: document.getElementById('peach-title').textContent, unit: 2490, swatch: 'peach' },
-    raspberry: { title: document.getElementById('raspberry-title').textContent, unit: 2490, swatch: 'raspberry' },
-    trio: { title: pageLanguage === 'en' ? 'Three-Shade Set' : 'Набор из трёх оттенков', unit: 6490, swatch: 'trio-swatch' }
+    cocoa: { price: { ru: 2490, en: 29 }, swatch: 'cocoa' },
+    peach: { price: { ru: 2490, en: 29 }, swatch: 'peach' },
+    raspberry: { price: { ru: 2490, en: 29 }, swatch: 'raspberry' },
+    trio: { price: { ru: 6490, en: 75 }, swatch: 'trio-swatch' }
   };
-  const messages = pageLanguage === 'en' ? {
-    quantity: 'Quantity',
-    decrease: 'Decrease quantity',
-    increase: 'Increase quantity',
-    remove: 'Remove',
-    limit: count => `You can add up to ${count} of each item.`,
-    added: title => `${title} added to cart`,
-    units: '',
-    orderTitle: 'Test 1 — Demo Shopping List',
-    orderFilename: 'Test 1 — Shopping List.txt',
-  } : {
-    quantity: 'Количество',
-    decrease: 'Уменьшить количество',
-    increase: 'Увеличить количество',
-    remove: 'Удалить',
-    limit: count => `Можно добавить до ${count} штук одного товара.`,
-    added: title => `${title} — в корзине`,
-    units: ' шт.',
-    orderTitle: 'Тест 1 — демонстрационный список покупок',
-    orderFilename: 'Тест 1 — список покупок.txt',
+  const translations = {
+    en: {
+      quantity: 'Quantity',
+      decrease: 'Decrease quantity',
+      increase: 'Increase quantity',
+      remove: 'Remove',
+      limit: count => `You can add up to ${count} of each item.`,
+      added: title => `${title} added to cart`,
+      units: '',
+      trio: 'Three-Shade Set',
+      orderTitle: 'Test 1 — Demo Shopping List',
+      orderFilename: 'Test 1 — Shopping List.txt',
+    },
+    ru: {
+      quantity: 'Количество',
+      decrease: 'Уменьшить количество',
+      increase: 'Увеличить количество',
+      remove: 'Удалить',
+      limit: count => `Можно добавить до ${count} штук одного товара.`,
+      added: title => `${title} — в корзине`,
+      units: ' шт.',
+      trio: 'Набор из трёх оттенков',
+      orderTitle: 'Тест 1 — демонстрационный список покупок',
+      orderFilename: 'Тест 1 — список покупок.txt',
+    },
   };
   const key = 'tayu-cart-v1';
   const limit = 99;
@@ -680,10 +758,15 @@ if (pageLanguage === 'en') {
   const items = dialog.querySelector('.cart-items');
   const bottom = dialog.querySelector('.cart-bottom');
   const orderTotal = dialog.querySelector('.cart-total strong');
-  const totalLabel = dialog.querySelector('.cart-total span').textContent;
+  const totalLabel = dialog.querySelector('.cart-total span');
   const toast = document.querySelector('.toast');
-  const rubles = new Intl.NumberFormat(pageLanguage, { maximumFractionDigits: 0 });
-  const formatPrice = amount => rubles.format(amount) + '\u00a0₽';
+  const priceFormatters = {
+    ru: new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', maximumFractionDigits: 0 }),
+    en: new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }),
+  };
+  const unitPrice = id => catalog[id].price[pageLanguage];
+  const formatPrice = amount => priceFormatters[pageLanguage].format(amount);
+  const titleFor = id => id === 'trio' ? translations[pageLanguage].trio : document.getElementById(`${id}-title`).textContent;
   let toastTimer;
 
   function announce(message) {
@@ -694,16 +777,18 @@ if (pageLanguage === 'en') {
   }
 
   function totalPrice() {
-    return Object.entries(quantityByProduct).reduce((sum, [id, quantity]) => sum + catalog[id].unit * quantity, 0);
+    return Object.entries(quantityByProduct).reduce((sum, [id, quantity]) => sum + unitPrice(id) * quantity, 0);
   }
 
   function createItem(id, quantity) {
-    const { title, unit, swatch } = catalog[id];
+    const { swatch } = catalog[id];
+    const title = titleFor(id);
+    const messages = translations[pageLanguage];
     const row = document.createElement('div');
     row.className = 'cart-row';
     row.innerHTML = `
       <div class="cart-label"><i aria-hidden="true" class="swatch ${swatch}"></i>${title}</div>
-      <strong>${formatPrice(unit * quantity)}</strong>
+      <strong>${formatPrice(unitPrice(id) * quantity)}</strong>
       <div class="quantity" role="group" aria-label="${messages.quantity}, ${title}">
         <button type="button" data-item="${id}" data-step="-1" aria-label="${messages.decrease}, ${title}">−</button>
         <span>${quantity}</span>
@@ -737,13 +822,14 @@ if (pageLanguage === 'en') {
   for (const button of document.querySelectorAll('[data-add]')) {
     button.addEventListener('click', () => {
       const id = button.dataset.add;
+      const messages = translations[pageLanguage];
       const quantity = quantityByProduct[id] || 0;
       if (quantity >= limit) {
         announce(messages.limit(limit));
         return;
       }
       update(id, quantity + 1);
-      announce(messages.added(catalog[id].title));
+      announce(messages.added(titleFor(id)));
     });
   }
 
@@ -766,11 +852,11 @@ if (pageLanguage === 'en') {
     replacement.focus();
   });
   dialog.querySelector('.download-order').addEventListener('click', () => {
-    const lines = Object.entries(quantityByProduct).map(([id, number]) => {
-      const product = catalog[id];
-      return `${product.title} — ${number}${messages.units} × ${formatPrice(product.unit)}`;
-    });
-    const order = new Blob([[messages.orderTitle, '', ...lines, '', totalLabel + ' ' + formatPrice(totalPrice())].join('\n')], { type: 'text/plain;charset=utf-8' });
+    const messages = translations[pageLanguage];
+    const lines = Object.entries(quantityByProduct).map(([id, number]) =>
+      `${titleFor(id)} — ${number}${messages.units} × ${formatPrice(unitPrice(id))}`
+    );
+    const order = new Blob([[messages.orderTitle, '', ...lines, '', totalLabel.textContent + ' ' + formatPrice(totalPrice())].join('\n')], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(order);
     const link = document.createElement('a');
     link.href = url;
@@ -778,7 +864,22 @@ if (pageLanguage === 'en') {
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
-  render();
+  function renderPricesAndCart() {
+    const originalTrioPrice = unitPrice('cocoa') + unitPrice('peach') + unitPrice('raspberry');
+    for (const element of document.querySelectorAll('[data-price]')) {
+      const id = element.dataset.price;
+      element.textContent = formatPrice(id === 'trio-original' ? originalTrioPrice : unitPrice(id));
+    }
+    render();
+  }
+
+  document.addEventListener('site-language-change', () => {
+    clearTimeout(toastTimer);
+    toast.classList.remove('visible');
+    toast.textContent = '';
+    renderPricesAndCart();
+  });
+  renderPricesAndCart();
 })();
 </script>
 </body>
